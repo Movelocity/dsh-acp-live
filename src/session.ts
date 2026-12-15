@@ -22,11 +22,28 @@ import { AcpModelControl } from './model-control.ts'
 import { assistantUpdates, toolCallUpdate, toolResultUpdate, type StreamedBlocks } from './updates.ts'
 
 /** Subagent completion and teardown without depending on the subagent package. */
-interface SubagentLifecycle {
+export interface SubagentLifecycle {
   /** Dispose subagent descendants below exact host-owned parents child-first. */
   drainDescendants(parents: readonly Agent[]): Promise<void>
-  /** Join progressing work in the root's subagent tree without closing future admission. */
-  waitForTreeWork(root: Agent): Promise<boolean>
+  /** Observe currently managed descendants (shipped 0.2.2-rc.1) without closing future admission. */
+  waitForChildren?(parent: Agent): Promise<boolean>
+  /** Join progressing work in the root's subagent tree (newer dsh) without closing future admission. */
+  waitForTreeWork?(root: Agent): Promise<boolean>
+}
+
+/**
+ * Settle a tree of subagents against whichever lifecycle API the host ships.
+ * Newer dsh exposes `waitForTreeWork`; the shipped 0.2.2-rc.1 line only has
+ * `waitForChildren`. Prefer the richer API and fall back, never hard-depend.
+ */
+export function settleSubagentChildren(
+  subagents: SubagentLifecycle | undefined,
+  agent: Agent,
+): Promise<boolean> {
+  if (subagents === undefined) return Promise.resolve(false)
+  if (subagents.waitForTreeWork !== undefined) return subagents.waitForTreeWork(agent)
+  if (subagents.waitForChildren !== undefined) return subagents.waitForChildren(agent)
+  return Promise.resolve(false)
 }
 
 /** Inputs shared by fresh and resumed ACP session construction. */
@@ -556,7 +573,7 @@ export class AcpSession {
           await Promise.race([this.agent.whenIdle(), cancelled])
           if (isCancelled()) break
           const idleSeq = this.agent.session.seq
-          const children = await Promise.race([subagents?.waitForTreeWork(this.agent), cancelled])
+          const children = await Promise.race([settleSubagentChildren(subagents, this.agent), cancelled])
           if (isCancelled()) break
           if (children || !idleAt(idleSeq)) continue
           await this.outputTail
