@@ -1,0 +1,18 @@
+dsh-acp-live
+============
+
+This package contains source derived from @deepseek-ai/dsh-acp, part of
+DeepSeek Harness.
+
+  Upstream project: https://github.com/deepseek-ai/deepseek-harness
+  Upstream package: @deepseek-ai/dsh-acp
+  Upstream license: MIT, Copyright (c) 2026 DeepSeek
+
+The files under src/ are a vendored copy of the upstream @deepseek-ai/dsh-acp
+package (version 0.2.2-rc.x line) with the live assistant-streaming changes
+applied on top. Those changes are described in UPSTREAM.md and in the project
+README. See LICENSE for the full MIT text.
+
+@deepseek-ai, DeepSeek, and DeepSeek Harness are trademarks of their
+respective owners. This project is an independent, unofficial extension and is
+not endorsed by or affiliated with DeepSeek.

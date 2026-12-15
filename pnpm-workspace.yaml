@@ -1,0 +1,7 @@
+# pnpm settings live here in pnpm 11. Only these transitive install scripts may
+# run; everything else stays blocked by the supply-chain gate.
+allowBuilds:
+  esbuild: true
+  koffi: true
+autoInstallPeers: true
+strictPeerDependencies: false

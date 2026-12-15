@@ -1,0 +1,22 @@
+# dsh-acp-live bundle patch.
+#
+# Apply this only inside an ACP-backed profile (the shipped `acp` profile, or a
+# profile that itself composes `@deepseek-ai/dsh-acp-app`). It retires the
+# official `acp` row and inserts this package's live-streaming bridge under a
+# new id, keeping `inject: [acpAppStartup]` so stdout ownership and stdin-EOF
+# shutdown semantics stay identical to the shipped row.
+#
+# The provider/model below mirror the official @deepseek-ai/dsh-acp-app
+# defaults. Override them on the `acp-stream` row (not `acp`) if you need a
+# different default route; per-session `session/set_config_option` still wins.
+- id: acp
+  name: '@deepseek-ai/dsh-acp'
+  disabled: true
+
+- insert:
+    - id: acp-stream
+      name: dsh-acp-live
+      inject: [acpAppStartup]
+      config:
+        provider: deepseek-official
+        model: deepseek-v4-flash
